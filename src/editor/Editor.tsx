@@ -38,8 +38,16 @@ import { Inspector } from "./Inspector";
 import { Canvas } from "./Canvas";
 import { useSave } from "./save";
 import { DomainSettings } from "./DomainSettings";
-import { generate } from "@/server/ai";
-export default function Editor({ p }: { p: Project }) {
+import { Assistant } from "./Assistant";
+export default function Editor({
+  p,
+  codex,
+  serverAI,
+}: {
+  p: Project;
+  codex: boolean;
+  serverAI: boolean;
+}) {
   const [store] = useState(() => editorStore(p.pages)),
     [preview, show] = useState(false),
     [dialog, open] = useState(""),
@@ -436,42 +444,19 @@ export default function Editor({ p }: { p: Project }) {
                 <DomainSettings id={p.id} />
               </>
             ) : (
-              <>
-                <p>
-                  Describe the page you want. Generation replaces the current
-                  page and can be undone.
-                </p>
-                <textarea
-                  value={prompt}
-                  onChange={(e) => write(e.target.value)}
-                  placeholder="A minimal landing page for a design studio…"
-                  maxLength={1500}
-                />
-                <Button
-                  disabled={busy || prompt.trim().length < 5}
-                  onClick={async () => {
-                    wait(true);
-                    msg("");
-                    try {
-                      const result = await generate(prompt);
-                      if (result.nodes) {
-                        edit((nodes) => {
-                          nodes.splice(0, nodes.length, ...result.nodes);
-                        });
-                        ui({ selected: result.nodes[0].id });
-                        open("");
-                      } else msg(result.error!);
-                    } catch {
-                      msg("Generation failed. Please retry.");
-                    } finally {
-                      wait(false);
-                    }
-                  }}
-                >
-                  <Sparkles />
-                  {busy ? "Generating…" : "Generate page"}
-                </Button>
-              </>
+              <Assistant
+                codex={codex}
+                serverAI={serverAI}
+                prompt={prompt}
+                write={write}
+                apply={(generated) => {
+                  edit((nodes) => {
+                    nodes.splice(0, nodes.length, ...generated);
+                  });
+                  ui({ selected: generated[0].id });
+                  open("");
+                }}
+              />
             )}
             <span role="status">{error}</span>
           </Modal>

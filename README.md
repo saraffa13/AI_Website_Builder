@@ -33,9 +33,23 @@ Local accounts, sessions, media and publications use buildflow.sqlite in the pro
 1. Use a new Supabase project. Apply supabase/migrations/001_buildflow.sql in the SQL editor or through the Supabase CLI. This creates the public media bucket and the database functions. The app uses the default public schema. RLS allows owners to read their data. Mutations are server-only.
 2. Enable email/password authentication. Set the Auth site URL to the app origin and add the exact /auth redirect URL to the allowlist. Configure SMTP and confirmation/recovery emails. Recovery uses the default implicit-flow redirect with token fragments. Test mail delivery on your own domain.
 3. Import this repository as one Next.js project in Vercel with the npm build script. Set SITE_URL to the full HTTPS app origin without a trailing slash. Supply SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and SUPABASE_SECRET_KEY as server environment variables. Omit BUILDFLOW_LOCAL. Never prefix secrets with NEXT_PUBLIC_. Deploy, create two accounts, and smoke-test the owner and visitor flows on the deployed origin.
-4. To enable AI, set OPENAI_API_KEY, AI_MODEL and optionally AI_BASE_URL for an OpenAI-compatible chat endpoint with structured output. Requests are limited to 10 per identity per UTC hour, 1,500 prompt characters and 2,200 output tokens with one retry. Configure account-level provider spend limits and abuse protection separately. Missing credentials leave manual editing available.
+4. Users can bring personal AI keys without server configuration. To offer a shared BuildFlow default, set OPENAI_API_KEY, AI_MODEL and optionally AI_BASE_URL for an OpenAI-compatible chat endpoint with structured output. Configure provider spend limits separately.
 5. For wildcard sites configure WILDCARD_DOMAIN with the bare parent domain and connect the wildcard to the same hosting project. Reserve the app hostname, for example app.example.com. Canonicals remain path-based. The proxy rewrites tenant requests to the snapshot renderer.
 6. For custom domains set HOSTING_TOKEN, HOSTING_PROJECT_ID and optional HOSTING_TEAM_ID for Vercel project domain management. In Publish, request DNS instructions and create the project-specific TXT record. Click Verify. Complete any additional provider challenge and apply the DNS target in the hosting dashboard. Check TLS provisioning there. The integration uses Vercel’s [add domain](https://vercel.com/docs/rest-api/projects/add-a-domain-to-a-project), [lookup](https://vercel.com/docs/rest-api/projects/get-a-project-domain) and [verification](https://vercel.com/docs/rest-api/projects/verify-project-domain) endpoints. Use a dedicated project and restrict credentials. Domain removal, ongoing DNS revalidation and certificate monitoring are operator tasks. Remove provider mappings when retiring domains.
+
+## AI assistant
+
+Open the editor's AI assistant, select OpenAI, Google Gemini or Groq, and paste a personal key. Use a model available to your account that supports Chat Completions with JSON Schema output. Generation replaces the active page and can be undone.
+
+BuildFlow sends the key over the authenticated server action to the selected provider's fixed API endpoint. Use HTTPS outside local development and disable request-body logging. The app keeps the key in dialog memory and clears it on close or provider change. Personal requests bypass AI_BASE_URL and never fall back to shared credentials.
+
+All sources share a limit of 10 requests per signed-in user per UTC hour and 1,500 prompt characters. API requests allow 2,200 output tokens and one retry.
+
+### Codex for local development
+
+Install the current Codex CLI with `npm install -g @openai/codex`, then run `codex login` and choose ChatGPT. Check `codex login status` under the account running Next.js. Set `BUILDFLOW_CODEX=1` in .env.local and restart with `npm run dev -- --hostname 127.0.0.1`. Open http://localhost:3000 and choose **Codex · Local CLI**. This uses your Codex plan and sends prompts to OpenAI. Keep this server private and avoid tunnels or shared proxies.
+
+The local action requires development mode, an explicit opt-in, a loopback host and a matching browser origin. Vercel deployments disable it. The CLI runs in a temporary directory with a read-only sandbox, shell tools disabled, an ephemeral session and a two-minute timeout. The app validates the resulting JSON before editing the page.
 
 ## Checks
 
