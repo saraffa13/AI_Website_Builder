@@ -1,0 +1,15 @@
+﻿import { notFound } from "next/navigation";
+import { owner, projects } from "@/server/db";
+import Editor from "@/editor/Loader";
+import { z } from "zod";
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
+  const [p] = await projects(await owner(), id);
+  if (!p) notFound();
+  return <Editor p={p} />;
+}

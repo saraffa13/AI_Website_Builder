@@ -1,0 +1,385 @@
+.website {
+  container-type: inline-size;
+  background: white;
+  color: #161616;
+  font-family: "Inter Variable", Arial, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.website a {
+  color: inherit;
+  text-decoration: none;
+}
+.node {
+  --u: min(0.083333cqw, 1.5px);
+  --color: var(--dcolor);
+  --background: var(--dbackground);
+  --fontSize: var(--dfontSize);
+  --fontWeight: var(--dfontWeight);
+  --fontFamily: var(--dfontFamily);
+  --padding: var(--dpadding);
+  --paddingX: var(--dpaddingX);
+  --minHeight: var(--dminHeight);
+  --gap: var(--dgap);
+  --direction: var(--ddirection);
+  --justify: var(--djustify);
+  --textAlign: var(--dtextAlign);
+  --borderWidth: var(--dborderWidth);
+  --borderRadius: var(--dborderRadius);
+  --borderColor: var(--dborderColor);
+  --overlay: var(--doverlay);
+  --hidden: var(--dhidden);
+  display: var(--hidden, block);
+  position: relative;
+  min-width: 0;
+  color: var(--color, inherit);
+  text-align: var(--textAlign, inherit);
+  font-family: var(--fontFamily, inherit);
+  font-weight: var(--fontWeight, inherit);
+  font-size: var(--fontSize, calc(22 * var(--u)));
+  white-space: pre-line;
+}
+.node > :first-child {
+  padding: var(--padding, 0) var(--paddingX, 0);
+  border: var(--borderWidth, 0px) solid var(--borderColor, currentColor);
+  border-radius: var(--borderRadius, 0px);
+  min-height: var(--minHeight, 0);
+  background: var(--background, transparent);
+}
+.node .layout {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex-direction: var(--direction, column);
+  justify-content: var(--justify, start);
+  gap: var(--gap, 0);
+  align-items: stretch;
+}
+.node .layout > * {
+  min-width: 0;
+}
+.node[data-kind="Grid"] > .layout,
+.features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.node .backdrop,
+.node .tint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.node .tint {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.68),
+    rgba(0, 0, 0, 0.1) 85%
+  );
+  opacity: calc(var(--overlay, 0.4) * 1.8);
+  z-index: -1;
+}
+.node h2 {
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  font: inherit;
+  font-size: inherit;
+  line-height: 1.04;
+}
+.node p {
+  letter-spacing: -0.015em;
+  line-height: 1.46;
+}
+.node nav,
+.node nav div,
+.node nav a,
+.node .cta {
+  display: flex;
+  align-items: center;
+}
+.node nav {
+  justify-content: space-between;
+  gap: 1em;
+}
+.node nav div {
+  gap: calc(44 * var(--u));
+  font-size: 0.86em;
+  font-weight: 500;
+}
+.node nav a,
+.node .cta {
+  gap: 0.45em;
+}
+.node .wordmark {
+  font-size: 1.55em;
+  letter-spacing: -0.065em;
+  font-weight: 650;
+  gap: 0.26em;
+}
+.node svg {
+  width: 1em;
+  height: 1em;
+}
+.node .cta {
+  display: inline-flex;
+  gap: 1.1em;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.node .cta svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+.node .cta:not([data-effect]):hover,
+.node nav a:not([data-effect]):hover {
+  opacity: 0.8;
+}
+.node figure img {
+  width: 100%;
+  aspect-ratio: 1.25;
+  object-fit: cover;
+  margin-bottom: 0.5em;
+  border-radius: inherit;
+}
+.node form,
+.node cite {
+  display: grid;
+  gap: 12px;
+}
+.node input,
+.node textarea,
+.features article {
+  padding: 1em;
+  border: 1px solid #aaa;
+  border-radius: 8px;
+  width: 100%;
+  color: inherit;
+  background: transparent;
+}
+.features {
+  gap: 14px;
+  margin-top: 24px;
+}
+.node form button {
+  background: #191919;
+  color: white;
+  padding: 12px;
+}
+.node summary {
+  cursor: pointer;
+}
+@container (max-width: 850px) {
+  .node {
+    --u: 0.85px;
+    --color: var(--tcolor, var(--dcolor));
+    --background: var(--tbackground, var(--dbackground));
+    --fontSize: var(--tfontSize, var(--dfontSize));
+    --fontWeight: var(--tfontWeight, var(--dfontWeight));
+    --fontFamily: var(--tfontFamily, var(--dfontFamily));
+    --padding: var(--tpadding, var(--dpadding));
+    --paddingX: var(--tpaddingX, var(--dpaddingX));
+    --minHeight: var(--tminHeight, var(--dminHeight));
+    --gap: var(--tgap, var(--dgap));
+    --direction: var(--tdirection, var(--ddirection));
+    --justify: var(--tjustify, var(--djustify));
+    --textAlign: var(--ttextAlign, var(--dtextAlign));
+    --borderWidth: var(--tborderWidth, var(--dborderWidth));
+    --borderRadius: var(--tborderRadius, var(--dborderRadius));
+    --borderColor: var(--tborderColor, var(--dborderColor));
+    --overlay: var(--toverlay, var(--doverlay));
+    --hidden: var(--thidden, var(--dhidden));
+  }
+}
+@container (max-width: 540px) {
+  .node {
+    --u: 0.73px;
+    --color: var(--mcolor, var(--tcolor, var(--dcolor)));
+    --background: var(--mbackground, var(--tbackground, var(--dbackground)));
+    --fontSize: var(--mfontSize, var(--tfontSize, var(--dfontSize)));
+    --fontWeight: var(--mfontWeight, var(--tfontWeight, var(--dfontWeight)));
+    --fontFamily: var(--mfontFamily, var(--tfontFamily, var(--dfontFamily)));
+    --padding: var(--mpadding, var(--tpadding, var(--dpadding)));
+    --paddingX: var(--mpaddingX, var(--tpaddingX, var(--dpaddingX)));
+    --minHeight: var(--mminHeight, var(--tminHeight, var(--dminHeight)));
+    --gap: var(--mgap, var(--tgap, var(--dgap)));
+    --direction: var(--mdirection, var(--tdirection, var(--ddirection)));
+    --justify: var(--mjustify, var(--tjustify, var(--djustify)));
+    --textAlign: var(--mtextAlign, var(--ttextAlign, var(--dtextAlign)));
+    --borderWidth: var(
+      --mborderWidth,
+      var(--tborderWidth, var(--dborderWidth))
+    );
+    --borderRadius: var(
+      --mborderRadius,
+      var(--tborderRadius, var(--dborderRadius))
+    );
+    --borderColor: var(
+      --mborderColor,
+      var(--tborderColor, var(--dborderColor))
+    );
+    --overlay: var(--moverlay, var(--toverlay, var(--doverlay)));
+    --hidden: var(--mhidden, var(--thidden, var(--dhidden)));
+  }
+  .node[data-kind="Grid"] > .layout,
+  .features {
+    grid-template-columns: 1fr;
+  }
+  .node h2 {
+    font-size: min(1em, 12cqw);
+  }
+  .node nav {
+    flex-wrap: wrap;
+  }
+  .node nav div {
+    gap: 14px;
+  }
+  .node > :first-child {
+    padding-inline: min(var(--paddingX, 0px), 6cqw);
+  }
+  .node .layout {
+    flex-direction: var(--mdirection, column);
+  }
+}
+.node {
+  --dcolor: initial;
+  --dbackground: initial;
+  --dfontSize: initial;
+  --dfontWeight: initial;
+  --dfontFamily: initial;
+  --dpadding: initial;
+  --dpaddingX: initial;
+  --dminHeight: initial;
+  --dgap: initial;
+  --ddirection: initial;
+  --djustify: initial;
+  --dtextAlign: initial;
+  --dborderWidth: initial;
+  --dborderRadius: initial;
+  --dborderColor: initial;
+  --doverlay: initial;
+  --dhidden: initial;
+  --tcolor: initial;
+  --tbackground: initial;
+  --tfontSize: initial;
+  --tfontWeight: initial;
+  --tfontFamily: initial;
+  --tpadding: initial;
+  --tpaddingX: initial;
+  --tminHeight: initial;
+  --tgap: initial;
+  --tdirection: initial;
+  --tjustify: initial;
+  --ttextAlign: initial;
+  --tborderWidth: initial;
+  --tborderRadius: initial;
+  --tborderColor: initial;
+  --toverlay: initial;
+  --thidden: initial;
+  --mcolor: initial;
+  --mbackground: initial;
+  --mfontSize: initial;
+  --mfontWeight: initial;
+  --mfontFamily: initial;
+  --mpadding: initial;
+  --mpaddingX: initial;
+  --mminHeight: initial;
+  --mgap: initial;
+  --mdirection: initial;
+  --mjustify: initial;
+  --mtextAlign: initial;
+  --mborderWidth: initial;
+  --mborderRadius: initial;
+  --mborderColor: initial;
+  --moverlay: initial;
+  --mhidden: initial;
+}
+.node .layout:empty {
+  min-height: 80px;
+}
+.node {
+  font-family: var(--fontFamily, inherit);
+}
+
+.sized {
+  width: var(--size-desktop, auto);
+  max-width: 100%;
+}
+@container (max-width:850px) {
+  .sized {
+    width: var(--size-tablet, var(--size-desktop, auto));
+  }
+}
+@container (max-width:540px) {
+  .sized {
+    width: var(--size-mobile, var(--size-tablet, var(--size-desktop, auto)));
+  }
+}
+.node nav,
+.node nav div {
+  flex-wrap: wrap;
+}
+.node nav div {
+  gap: calc(26 * var(--u));
+  min-width: 0;
+}
+.node nav a {
+  max-width: 100%;
+}
+.node nav a[data-look]:not([data-look="Text"]) {
+  padding: 0.6em 1.15em;
+  border-radius: 999px;
+}
+.node nav a[data-look="Filled"] {
+  background: var(--color, #191919);
+  color: var(--background, white);
+}
+.node nav a[data-look="Outline"] {
+  border: 1px solid currentColor;
+}
+.node > .blockLink {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.node:has(> .blockLink) > .layout {
+  isolation: auto;
+}
+.node:has(> .blockLink) {
+  isolation: isolate;
+}
+.node:has(> .blockLink)
+  :is(a:not(.blockLink), input, textarea, button, summary),
+.node:has(> .blockLink) .node:has(> .blockLink) {
+  position: relative;
+  z-index: 1;
+}
+.website [data-effect] {
+  transition:
+    transform 0.18s,
+    opacity 0.18s,
+    box-shadow 0.18s;
+}
+.website [data-effect="Lift"]:is(:hover, :focus-within) {
+  transform: translateY(-4px);
+}
+.website [data-effect="Grow"]:is(:hover, :focus-within) {
+  transform: scale(1.04);
+}
+.website [data-effect="Fade"]:is(:hover, :focus-within) {
+  opacity: 0.68;
+}
+.website [data-effect="Shadow"]:is(:hover, :focus-within) {
+  box-shadow: 0 8px 22px #0003;
+}
+.website [data-effect="Underline"]:is(:hover, :focus-within) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .website [data-effect]:is(:hover, :focus-within) {
+    transform: none;
+  }
+}
