@@ -8,7 +8,7 @@ import { generate } from "@/server/ai";
 
 type Props = {
   codex: boolean;
-  serverAI: boolean;
+  serverAI: string | false;
   prompt: string;
   write: (text: string) => void;
   apply: (nodes: Block[]) => void;
@@ -63,7 +63,7 @@ export function Assistant({ codex, serverAI, prompt, write, apply }: Props) {
               setModel(providers[next].model);
           }}
         >
-          {serverAI && <option value="Server">BuildFlow default</option>}
+          {serverAI && <option value="Server">{serverAI}</option>}
           {codex && <option value="Codex">Codex · Local CLI</option>}
           {Object.keys(providers).map((name) => (
             <option key={name} value={name}>

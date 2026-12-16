@@ -44,3 +44,19 @@ test("switching providers clears credentials and submits the selected model", as
   );
   unmount();
 });
+test("shared Gemma defaults ahead of local Codex without a key field", () => {
+  const { unmount } = render(
+    <Assistant
+      codex
+      serverAI="Gemma 4"
+      prompt="Build a page"
+      write={vi.fn()}
+      apply={vi.fn()}
+    />,
+  );
+  expect((screen.getByLabelText("Provider") as HTMLSelectElement).value).toBe(
+    "Server",
+  );
+  expect(screen.queryByLabelText(/API key/)).toBeNull();
+  unmount();
+});

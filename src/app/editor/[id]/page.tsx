@@ -16,7 +16,13 @@ export default async function Page({
     <Editor
       p={p}
       codex={await localCodexEnabled()}
-      serverAI={!!process.env.OPENAI_API_KEY}
+      serverAI={
+        process.env.GEMINI_API_KEY?.trim()
+          ? "Gemma 4 · 31B (default)"
+          : process.env.OPENAI_API_KEY
+            ? "BuildFlow default"
+            : false
+      }
     />
   );
 }

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { paletteNames, type Palette } from "@/lib/palettes";
 import { plan, system, designPage } from "./page-design";
 import { owner, quota } from "./db";
+import { generateGemma } from "./gemma";
 const settings = z.union([
   z.strictObject({ provider: z.enum(["Server", "Codex"]) }),
   z.strictObject({
@@ -37,7 +38,11 @@ export async function generate(
   const config = parsed.data;
   if (config.provider === "Codex" && !(await localCodexEnabled(true)))
     return { error: "Codex is available only in local development." };
-  if (config.provider === "Server" && !process.env.OPENAI_API_KEY)
+  const gemmaKey =
+    config.provider === "Server"
+      ? process.env.GEMINI_API_KEY?.trim()
+      : undefined;
+  if (config.provider === "Server" && !gemmaKey && !process.env.OPENAI_API_KEY)
     return { error: "Choose a provider and enter your API key." };
   if (!z.string().trim().min(5).max(1500).safeParse(input).success)
     return { error: "Use 5–1500 characters." };
@@ -45,7 +50,11 @@ export async function generate(
     return { error: "Hourly limit reached. Try again next hour." };
   try {
     let output: z.infer<typeof plan>;
-    if (config.provider === "Codex") {
+    if (gemmaKey) {
+      const result = await generateGemma(input, gemmaKey);
+      if (!result.page) return { error: result.error };
+      output = result.page;
+    } else if (config.provider === "Codex") {
       output = plan.parse(
         await runCodex(
           system + "\nReturn JSON only. Page request:\n" + input,

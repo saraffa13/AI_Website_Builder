@@ -46,7 +46,7 @@ export default function Editor({
 }: {
   p: Project;
   codex: boolean;
-  serverAI: boolean;
+  serverAI: string | false;
 }) {
   const [store] = useState(() => editorStore(p.pages)),
     [preview, show] = useState(false),

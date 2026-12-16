@@ -20,6 +20,7 @@ export default async function start() {
         BUILDFLOW_TEST: "1",
         SUPABASE_URL: "",
         OPENAI_API_KEY: "",
+        GEMINI_API_KEY: "",
         WILDCARD_DOMAIN: "buildflow.test",
         SITE_URL: "http://127.0.0.1:3100",
       },
