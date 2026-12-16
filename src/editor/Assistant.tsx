@@ -3,6 +3,7 @@ import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui";
 import { providers, type Source } from "@/lib/providers";
 import type { Block } from "@/lib/model";
+import { palettes, paletteNames, type Palette } from "@/lib/palettes";
 import { generate } from "@/server/ai";
 
 type Props = {
@@ -17,6 +18,7 @@ export function Assistant({ codex, serverAI, prompt, write, apply }: Props) {
   const [source, select] = useState<Source>(
     serverAI ? "Server" : codex ? "Codex" : "OpenAI",
   );
+  const [palette, choose] = useState<Palette>();
   const [key, setKey] = useState("");
   const [model, setModel] = useState(providers.OpenAI.model);
   const [busy, setBusy] = useState(false);
@@ -33,6 +35,7 @@ export function Assistant({ codex, serverAI, prompt, write, apply }: Props) {
         personal
           ? { provider: source, apiKey: key.trim(), model: model.trim() }
           : { provider: source },
+        palette,
       );
       // Closing the dialog discards late results, even after switching pages.
       if (!panel.current) return;
@@ -116,6 +119,30 @@ export function Assistant({ codex, serverAI, prompt, write, apply }: Props) {
           maxLength={1500}
         />
       </label>
+      <fieldset disabled={busy} className="palettePicker">
+        <legend>Color palette / {palette ?? "Automatic"}</legend>
+        <button
+          type="button"
+          aria-pressed={!palette}
+          onClick={() => choose(undefined)}
+        >
+          Auto
+        </button>
+        {paletteNames.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-label={name}
+            title={name}
+            aria-pressed={palette === name}
+            onClick={() => choose(name)}
+          >
+            {Object.values(palettes[name]).map((background) => (
+              <span key={background} style={{ background }} />
+            ))}
+          </button>
+        ))}
+      </fieldset>
       <small>
         Generation replaces the current page. You can undo this change.
       </small>

@@ -928,3 +928,35 @@ details.group > * + * {
 .menuList button[aria-pressed="true"] {
   background: var(--highlight);
 }
+.palettePicker {
+  display: grid;
+  grid-template-columns: 1.25fr repeat(6, 1fr);
+  min-width: 0;
+  gap: 6px;
+}
+.palettePicker legend {
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.palettePicker button {
+  padding: 3px;
+  gap: 0;
+  min-width: 0;
+  border: 1px solid var(--stroke);
+  font-size: 12px;
+}
+.palettePicker button[aria-pressed="true"] {
+  outline: 2px solid var(--purple);
+  outline-offset: 0;
+  color: var(--ink);
+}
+.palettePicker span {
+  flex: 1;
+  height: 22px;
+}
+.palettePicker span:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.palettePicker span:last-child {
+  border-radius: 0 4px 4px 0;
+}

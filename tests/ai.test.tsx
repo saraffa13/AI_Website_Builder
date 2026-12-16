@@ -23,8 +23,12 @@ test.each(Object.keys(providers) as Provider[])(
       headline: "Hello",
       description: "Welcome",
       button: "Contact",
-      background: "#ffffff",
-      sections: [{ type: "FAQ", text: "Where?", detail: "Here" }],
+      palette: "Orchid",
+      hero: "dark",
+      font: "Inter",
+      eyebrow: "Studio",
+      contact: "Get in touch",
+      sections: [{ type: "FAQ", label: "FAQ", text: "Where?", detail: "Here" }],
     };
     const send = vi.fn(async (_url: string, _init: RequestInit) =>
       Response.json({

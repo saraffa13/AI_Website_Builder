@@ -30,12 +30,17 @@ test("switching providers clears credentials and submits the selected model", as
   fireEvent.change(screen.getByLabelText("Model ID"), {
     target: { value: "custom-model" },
   });
+  fireEvent.click(screen.getByRole("button", { name: "Ember" }));
   fireEvent.click(screen.getByText("Generate page"));
   await screen.findByRole("alert");
-  expect(generate).toHaveBeenCalledWith("Build a page", {
-    provider: "Gemini",
-    apiKey: "new-key",
-    model: "custom-model",
-  });
+  expect(generate).toHaveBeenCalledWith(
+    "Build a page",
+    {
+      provider: "Gemini",
+      apiKey: "new-key",
+      model: "custom-model",
+    },
+    "Ember",
+  );
   unmount();
 });

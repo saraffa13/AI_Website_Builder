@@ -4,22 +4,9 @@ import { providers } from "@/lib/providers";
 import { localCodexEnabled, runCodex } from "./local-codex";
 import { createOpenAI } from "@ai-sdk/openai";
 import { z } from "zod";
-import { make, schema } from "@/lib/model";
+import { paletteNames, type Palette } from "@/lib/palettes";
+import { plan, system, designPage } from "./page-design";
 import { owner, quota } from "./db";
-const plan = z.object({
-  brand: z.string(),
-  headline: z.string(),
-  description: z.string(),
-  button: z.string(),
-  background: z.string(),
-  sections: z.array(
-    z.object({
-      type: z.enum(["Feature Cards", "Testimonials", "Pricing", "FAQ"]),
-      text: z.string(),
-      detail: z.string(),
-    }),
-  ),
-});
 const settings = z.union([
   z.strictObject({ provider: z.enum(["Server", "Codex"]) }),
   z.strictObject({
@@ -36,14 +23,14 @@ const settings = z.union([
       .regex(/^[\w./:-]{1,128}$/),
   }),
 ]);
-const system =
-  "Write a landing page. Use a light six digit hex background with #. Include one to eight requested sections. Separate feature cards with |. Use plain text. Avoid invented endorsements or metrics.";
-
 export async function generate(
   input: string,
   options: z.infer<typeof settings> = { provider: "Server" },
+  palette?: Palette,
 ) {
   const id = await owner();
+  if (palette !== undefined && !z.enum(paletteNames).safeParse(palette).success)
+    return { error: "Choose a valid palette." };
   const parsed = settings.safeParse(options);
   if (!parsed.success)
     return { error: "Check the provider, API key and model ID." };
@@ -88,27 +75,7 @@ export async function generate(
       });
       output = result.output;
     }
-    const sections = output.sections
-      .slice(0, 8)
-      .map((s) => make(s.type, { text: s.text, detail: s.detail }));
-    const nodes = [
-      make("Navbar", { text: output.brand, detail: "Contact" }),
-      make(
-        "Section",
-        {},
-        { background: output.background, minHeight: 540 },
-        [
-          make("Heading", { text: output.headline }, { fontSize: 76 }),
-          make("Paragraph", { text: output.description }),
-          make("Button", { text: output.button }),
-        ],
-        "Hero",
-      ),
-      ...sections,
-      make("Contact Form", {}, {}, [], "Contact"),
-      make("Footer", { text: output.brand }),
-    ];
-    return { nodes: schema.parse([{ path: "/", nodes }])[0].nodes };
+    return { nodes: designPage(output, palette) };
   } catch (error) {
     if (config.provider === "Codex")
       return {
