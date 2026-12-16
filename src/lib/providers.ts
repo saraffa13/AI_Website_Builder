@@ -7,4 +7,5 @@ export const providers = {
   Groq: { model: "openai/gpt-oss-20b", url: "https://api.groq.com/openai/v1" },
 };
 export type Provider = keyof typeof providers;
-export type Source = Provider | "Server" | "Codex";
+export type SharedProvider = "Gemma" | "Server";
+export type Source = Provider | SharedProvider | "Codex";

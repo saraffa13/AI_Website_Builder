@@ -3,6 +3,7 @@ import { owner, projects } from "@/server/db";
 import Editor from "@/editor/Loader";
 import { localCodexEnabled } from "@/server/local-codex";
 import { z } from "zod";
+export const maxDuration = 135;
 export default async function Page({
   params,
 }: {
@@ -18,9 +19,9 @@ export default async function Page({
       codex={await localCodexEnabled()}
       serverAI={
         process.env.GEMINI_API_KEY?.trim()
-          ? "Gemma 4 · 31B (default)"
+          ? "Gemma"
           : process.env.OPENAI_API_KEY
-            ? "BuildFlow default"
+            ? "Server"
             : false
       }
     />

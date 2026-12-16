@@ -1,30 +1,30 @@
 import { useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui";
-import { providers, type Source } from "@/lib/providers";
+import { providers, type Source, type SharedProvider } from "@/lib/providers";
 import type { Block } from "@/lib/model";
 import { palettes, paletteNames, type Palette } from "@/lib/palettes";
 import { generate } from "@/server/ai";
 
 type Props = {
   codex: boolean;
-  serverAI: string | false;
+  serverAI: SharedProvider | false;
   prompt: string;
   write: (text: string) => void;
   apply: (nodes: Block[]) => void;
 };
 
 export function Assistant({ codex, serverAI, prompt, write, apply }: Props) {
-  const [source, select] = useState<Source>(
-    serverAI ? "Server" : codex ? "Codex" : "OpenAI",
-  );
+  const [source, select] = useState<Source>("Gemma");
   const [palette, choose] = useState<Palette>();
   const [key, setKey] = useState("");
   const [model, setModel] = useState(providers.OpenAI.model);
   const [busy, setBusy] = useState(false);
   const [error, message] = useState("");
   const panel = useRef<HTMLDivElement>(null);
-  const personal = source !== "Server" && source !== "Codex";
+  const personal =
+    source !== "Server" && source !== "Codex" && source !== "Gemma";
+  const missingGemma = source === "Gemma" && serverAI !== "Gemma";
 
   async function submit() {
     setBusy(true);
@@ -59,11 +59,14 @@ export function Assistant({ codex, serverAI, prompt, write, apply }: Props) {
             setKey("");
             message("");
             select(next);
-            if (next !== "Server" && next !== "Codex")
+            if (next !== "Server" && next !== "Codex" && next !== "Gemma")
               setModel(providers[next].model);
           }}
         >
-          {serverAI && <option value="Server">{serverAI}</option>}
+          <option value="Gemma">Gemma 4 · 31B (default)</option>
+          {serverAI === "Server" && (
+            <option value="Server">BuildFlow server</option>
+          )}
           {codex && <option value="Codex">Codex · Local CLI</option>}
           {Object.keys(providers).map((name) => (
             <option key={name} value={name}>
@@ -72,6 +75,18 @@ export function Assistant({ codex, serverAI, prompt, write, apply }: Props) {
           ))}
         </select>
       </label>
+      {source === "Gemma" && !missingGemma && (
+        <small>
+          If Gemma 4 31B is busy, BuildFlow retries once, then tries Gemma 4 26B
+          and Gemini Flash.
+        </small>
+      )}
+      {missingGemma && (
+        <small role="status">
+          Gemma 4 needs a server key. Choose another provider or ask the site
+          owner to configure GEMINI_API_KEY.
+        </small>
+      )}
       {personal && (
         <>
           <label>
@@ -150,6 +165,7 @@ export function Assistant({ codex, serverAI, prompt, write, apply }: Props) {
       <Button
         disabled={
           busy ||
+          missingGemma ||
           prompt.trim().length < 5 ||
           (personal && (!key.trim() || !model.trim()))
         }

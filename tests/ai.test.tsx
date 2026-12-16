@@ -127,6 +127,16 @@ test("Gemma takes priority and retries a malformed page without exposing credent
   expect(result.nodes?.[0].props.text).toBe("North");
   expect(JSON.stringify(result)).not.toContain("secret");
 });
+test("missing Gemma key cannot silently bill another provider", async () => {
+  vi.stubEnv("GEMINI_API_KEY", "");
+  vi.stubEnv("OPENAI_API_KEY", "other-secret");
+  const send = vi.fn();
+  vi.stubGlobal("fetch", send);
+  expect((await generate("Build a page", { provider: "Gemma" })).error).toMatch(
+    /server key/,
+  );
+  expect(send).not.toHaveBeenCalled();
+});
 test("Gemma quota errors do not trigger a second provider", async () => {
   vi.stubEnv("GEMINI_API_KEY", "google-secret");
   const send = vi
@@ -136,3 +146,101 @@ test("Gemma quota errors do not trigger a second provider", async () => {
   expect((await generate("Build a page")).error).toMatch(/quota/);
   expect(send).toHaveBeenCalledTimes(1);
 });
+
+test.each([1, 2, 3, 4])(
+  "Google fallback stops after %i temporary errors",
+  async (failures) => {
+    vi.stubEnv("GEMINI_API_KEY", "google-secret");
+    const models = [
+      "gemma-4-31b-it",
+      "gemma-4-31b-it",
+      "gemma-4-26b-a4b-it",
+      "gemini-flash-latest",
+    ];
+    let count = 0;
+    const send = vi.fn<typeof fetch>(async () => {
+      if (count++ < failures) return new Response(null, { status: 503 });
+      return Response.json({
+        candidates: [
+          { content: { parts: [{ text: JSON.stringify(response) }] } },
+        ],
+      });
+    });
+    vi.stubGlobal("fetch", send);
+    const result = await generate("Build a studio page");
+    expect(send.mock.calls.map(([url]) => url)).toEqual(
+      models
+        .slice(0, failures + 1)
+        .map(
+          (model) =>
+            "https://generativelanguage.googleapis.com/v1beta/models/" +
+            model +
+            ":generateContent",
+        ),
+    );
+    for (const [, init] of send.mock.calls) {
+      expect(new Headers(init?.headers).get("x-goog-api-key")).toBe(
+        "google-secret",
+      );
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+    }
+    expect(send.mock.calls[1][1]?.signal).toBe(send.mock.calls[0][1]?.signal);
+    if (failures >= 2)
+      expect(send.mock.calls[2][1]?.signal).not.toBe(
+        send.mock.calls[0][1]?.signal,
+      );
+    if (failures === 4) expect(result.error).toMatch(/temporarily unavailable/);
+    else expect(result.nodes?.[0].props.text).toBe("North");
+  },
+);
+test.each([400, 401, 403, 404])(
+  "Google HTTP %i stops fallback",
+  async (status) => {
+    vi.stubEnv("GEMINI_API_KEY", "google-secret");
+    const send = vi.fn().mockResolvedValue(new Response("secret", { status }));
+    vi.stubGlobal("fetch", send);
+    expect((await generate("Build a page")).error).toMatch(/rejected/);
+    expect(send).toHaveBeenCalledTimes(1);
+  },
+);
+test("a timeout during response reading leaves the backup a fresh deadline", async () => {
+  vi.stubEnv("GEMINI_API_KEY", "google-secret");
+  const slow = Response.json({});
+  vi.spyOn(slow, "json").mockRejectedValue(
+    new DOMException("Timeout", "TimeoutError"),
+  );
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(slow)
+    .mockResolvedValueOnce(
+      Response.json({
+        candidates: [
+          { content: { parts: [{ text: JSON.stringify(response) }] } },
+        ],
+      }),
+    );
+  vi.stubGlobal("fetch", send);
+  const result = await generate("Build a design studio page");
+  expect(result.nodes?.[0].props.text).toBe("North");
+  expect(send.mock.calls[1][0]).toContain("gemma-4-26b");
+  expect(send.mock.calls[1][1]?.signal).not.toBe(send.mock.calls[0][1]?.signal);
+});
+test.each([
+  ["TimeoutError", /timed out/],
+  ["TypeError", /reach Google/],
+] as const)(
+  "Google %s does not report a schema error",
+  async (name, reason) => {
+    vi.stubEnv("GEMINI_API_KEY", "google-secret");
+    const send = vi
+      .fn()
+      .mockRejectedValue(
+        name === "TypeError"
+          ? new TypeError("fetch failed")
+          : new DOMException("Timeout", name),
+      );
+    vi.stubGlobal("fetch", send);
+    expect((await generate("Create a portfolio")).error).toMatch(reason);
+    expect(send).toHaveBeenCalledTimes(3);
+  },
+);

@@ -39,6 +39,7 @@ import { Canvas } from "./Canvas";
 import { useSave } from "./save";
 import { DomainSettings } from "./DomainSettings";
 import { Assistant } from "./Assistant";
+import type { SharedProvider } from "@/lib/providers";
 export default function Editor({
   p,
   codex,
@@ -46,7 +47,7 @@ export default function Editor({
 }: {
   p: Project;
   codex: boolean;
-  serverAI: string | false;
+  serverAI: SharedProvider | false;
 }) {
   const [store] = useState(() => editorStore(p.pages)),
     [preview, show] = useState(false),

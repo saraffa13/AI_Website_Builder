@@ -9,7 +9,7 @@ import { plan, system, designPage } from "./page-design";
 import { owner, quota } from "./db";
 import { generateGemma } from "./gemma";
 const settings = z.union([
-  z.strictObject({ provider: z.enum(["Server", "Codex"]) }),
+  z.strictObject({ provider: z.enum(["Server", "Codex", "Gemma"]) }),
   z.strictObject({
     provider: z.enum(["OpenAI", "Gemini", "Groq"]),
     apiKey: z
@@ -26,7 +26,7 @@ const settings = z.union([
 ]);
 export async function generate(
   input: string,
-  options: z.infer<typeof settings> = { provider: "Server" },
+  options: z.infer<typeof settings> = { provider: "Gemma" },
   palette?: Palette,
 ) {
   const id = await owner();
@@ -39,9 +39,11 @@ export async function generate(
   if (config.provider === "Codex" && !(await localCodexEnabled(true)))
     return { error: "Codex is available only in local development." };
   const gemmaKey =
-    config.provider === "Server"
+    config.provider === "Gemma" || config.provider === "Server"
       ? process.env.GEMINI_API_KEY?.trim()
       : undefined;
+  if (config.provider === "Gemma" && !gemmaKey)
+    return { error: "Gemma 4 needs a server key. Choose another provider." };
   if (config.provider === "Server" && !gemmaKey && !process.env.OPENAI_API_KEY)
     return { error: "Choose a provider and enter your API key." };
   if (!z.string().trim().min(5).max(1500).safeParse(input).success)
@@ -86,6 +88,17 @@ export async function generate(
     }
     return { nodes: designPage(output, palette) };
   } catch (error) {
+    if (gemmaKey) {
+      if (error instanceof z.ZodError)
+        return {
+          error:
+            "The generated content exceeded the editor's page limits. Try fewer sections or shorter copy.",
+        };
+      return {
+        error:
+          "BuildFlow couldn't process the Google AI response. Please retry.",
+      };
+    }
     if (config.provider === "Codex")
       return {
         error:

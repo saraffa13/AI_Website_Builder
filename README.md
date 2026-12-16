@@ -43,7 +43,7 @@ Open the editor's AI assistant, select OpenAI, Google Gemini or Groq, and paste 
 
 BuildFlow sends the key over the authenticated server action to the selected provider's fixed API endpoint. Use HTTPS outside local development and disable request-body logging. The app keeps the key in dialog memory and clears it on close or provider change. Personal requests bypass AI_BASE_URL and never fall back to shared credentials.
 
-All sources share a limit of 10 requests per signed-in user per UTC hour and 1,500 prompt characters. API requests allow 2,200 output tokens and one retry.
+All sources share a limit of 10 requests per signed-in user per UTC hour and 1,500 prompt characters. API requests allow 2,200 output tokens per attempt. On HTTP 500, 502, 503 or 504 the shared Google integration retries Gemma 4 31B after one second, then tries Gemma 4 26B and finally Gemini Flash (`gemini-flash-latest`). Each model has its own time budget (55, 35 and 25 seconds respectively). A timeout or connection failure advances to the next model. The primary model can retry once within its budget for overload or malformed output. The chain consumes one BuildFlow quota credit. Google may bill each attempt according to the model used. Authentication and quota errors stop the chain. Personal provider keys and Codex never enter this fallback chain.
 
 ### Codex for local development
 

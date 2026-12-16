@@ -17,6 +17,15 @@ test("switching providers clears credentials and submits the selected model", as
     />,
   );
   expect(screen.queryByText(/Codex/)).toBeNull();
+  expect((screen.getByLabelText("Provider") as HTMLSelectElement).value).toBe(
+    "Gemma",
+  );
+  expect(
+    (screen.getByText("Generate page") as HTMLButtonElement).disabled,
+  ).toBe(true);
+  fireEvent.change(screen.getByLabelText("Provider"), {
+    target: { value: "OpenAI" },
+  });
   fireEvent.change(screen.getByLabelText("OpenAI API key"), {
     target: { value: "old-key" },
   });
@@ -48,15 +57,18 @@ test("shared Gemma defaults ahead of local Codex without a key field", () => {
   const { unmount } = render(
     <Assistant
       codex
-      serverAI="Gemma 4"
+      serverAI="Gemma"
       prompt="Build a page"
       write={vi.fn()}
       apply={vi.fn()}
     />,
   );
   expect((screen.getByLabelText("Provider") as HTMLSelectElement).value).toBe(
-    "Server",
+    "Gemma",
   );
   expect(screen.queryByLabelText(/API key/)).toBeNull();
+  expect(
+    (screen.getByText("Generate page") as HTMLButtonElement).disabled,
+  ).toBe(false);
   unmount();
 });
